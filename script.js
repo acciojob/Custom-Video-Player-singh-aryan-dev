@@ -1,44 +1,62 @@
-/* Edit this file */
-const player = document.querySelector('.player');
-const video = player.querySelector('.viewer');
-const progress = player.querySelector('.progress');
-const progressBar = player.querySelector('.progress__filled');
-const toggle = player.querySelector('.toggle');
-const skipButtons = player.querySelectorAll('[data-skip]');
-const ranges = player.querySelectorAll('.player__slider');
-toggle.addEventListener("click", () => {
-  if (video.paused) {
-    video.play()
-  } else {
-    video.pause()
-  }
-	
-});
-video.addEventListener("play", () => {
-  toggle.textContent = "❚ ❚";
+const video = document.querySelector(".player__video");
+const playButton = document.querySelector(".player__button.toggle");
+const progressFilled = document.querySelector(".progress__filled");
+
+const volume = document.querySelector('input[name="volume"]');
+const playbackSpeed = document.querySelector('input[name="playbackRate"]');
+
+const skipButtons = document.querySelectorAll("[data-skip]");
+
+
+// PLAY / PAUSE
+playButton.addEventListener("click", function () {
+
+    if (video.paused) {
+        video.play();
+        playButton.textContent = "❚ ❚";
+    } else {
+        video.pause();
+        playButton.textContent = "►";
+    }
+
 });
 
-video.addEventListener("pause", () => {
-  toggle.textContent = "►";
+
+// PROGRESS BAR
+video.addEventListener("timeupdate", function () {
+
+    const percentage = (video.currentTime / video.duration) * 100;
+
+    progressFilled.style.width = percentage + "%";
+
 });
 
-video.addEventListener('timeupdate', ()=>{
-	let currentTime=video.currentTime;
-	let duration=video.duration;
-	 if (!duration || !isFinite(duration)) {
-    return;
-  }
-	let percentage=(currentTime/duration)*100;
-	progressBar.style.flexBasis=`${percentage}%`
+
+// VOLUME
+volume.addEventListener("input", function () {
+
+    video.volume = volume.value;
+
 });
-ranges.forEach((range)=>{
-	range.addEventListener("change",()=>{
-		video[range.name]=range.value;
-	})
-})
-skipButtons.forEach((skipButton)=>{
-	skipButton.addEventListener("click",()=>{
-		let skipTime=Number(skipButton.dataset.skip);
-		video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+skipTime))
-	})
-})
+
+
+// PLAYBACK SPEED
+playbackSpeed.addEventListener("input", function () {
+
+    video.playbackRate = playbackSpeed.value;
+
+});
+
+
+// SKIP BUTTONS
+skipButtons.forEach(function (button) {
+
+    button.addEventListener("click", function () {
+
+        const skipTime = Number(button.dataset.skip);
+
+        video.currentTime += skipTime;
+
+    });
+
+});
